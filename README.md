@@ -16,8 +16,5 @@ Bulo is a personal full-stack project: a React Native (Expo) app plus its own ba
 - **Storage:** S3-compatible object storage (MinIO locally)
 - **Tooling:** Docker Compose, node-pg-migrate, Vitest + Supertest, GitHub Actions
 
-## Status
-Work in progress. The database schema is done; the server skeleton is next.
-
 ## License
 MIT

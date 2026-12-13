@@ -1,0 +1,65 @@
+# Runs lint, typecheck, migrate and test on every push to main and on every pull request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+
+    # All `run:` steps happen inside server/, where package.json lives.
+    defaults:
+      run:
+        working-directory: server
+
+    # A throwaway Postgres 16 that exists only for this run.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: secret
+          POSTGRES_DB: bulo_test
+        ports:
+          - 5432:5432
+        # Wait until Postgres accepts connections before the steps start.
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # There's no .env in CI (it's gitignored), so the values go here.
+    # Both URLs point at the same throwaway database: nothing here is real.
+    env:
+      DATABASE_URL: postgres://postgres:secret@localhost:5432/bulo_test
+      TEST_DATABASE_URL: postgres://postgres:secret@localhost:5432/bulo_test
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Migrate the test database
+        run: npm run migrate:test
+
+      - name: Test
+        run: npm test
