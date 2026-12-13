@@ -14,7 +14,8 @@
     "migrate:test": "node-pg-migrate up -m migrations -j sql --envPath .env -d TEST_DATABASE_URL",
     "migrate:create": "node-pg-migrate create -m migrations -j sql",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "seed": "psql postgres://postgres:secret@localhost:5433/bulo -v ON_ERROR_STOP=1 -q -f scripts/seed.sql"
   },
   "keywords": [],
   "author": "",
