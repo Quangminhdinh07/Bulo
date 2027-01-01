@@ -5,6 +5,7 @@ const EnvSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
   DATABASE_URL: z.url(),
   TEST_DATABASE_URL: z.url(),
+  JWT_SECRET: z.string().min(32),
 });
 
 const result = EnvSchema.safeParse({
@@ -12,6 +13,7 @@ const result = EnvSchema.safeParse({
   PORT: process.env.PORT,
   DATABASE_URL: process.env.DATABASE_URL,
   TEST_DATABASE_URL: process.env.TEST_DATABASE_URL,
+  JWT_SECRET: process.env.TEST_DATABASE_URL,
 });
 
 if (!result.success) {
